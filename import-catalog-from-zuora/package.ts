@@ -317,10 +317,12 @@ function getCreatePackageInput(
 }
 
 function removeBillingPeriodFromName(name: string): string {
-  const cleanedName = name
+  return name
     .replace(/(Monthly|Yearly|Annually|Annual)/i, "")
+    .replace(/-\s*-/g, "-")
+    .replace(/_\s*_/g, "_")
+    .replace(/[\s-]+$/, "")
     .trim();
-  return cleanedName.replace(/--/g, "-").replace(/-\s*-/g, "-");
 }
 
 export function groupZuoraPlansByName(
