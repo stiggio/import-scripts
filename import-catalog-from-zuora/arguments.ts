@@ -14,6 +14,11 @@ const argv = yargs(process.argv.slice(2))
     describe: "Zuora Product IDs",
     demandOption: false,
   })
+  .option("volumeConfig", {
+    type: "string",
+    describe: "Path to a JSON file with tiers for Zuora volume charges",
+    demandOption: false,
+  })
   .option("dryRun", {
     type: "boolean",
     describe: "Dry Run Mode",
@@ -36,6 +41,8 @@ const X_API_KEY = process.env.X_API_KEY || "";
 const environmentId = argv.environmentId || process.env.ENVIRONMENT_ID || "";
 const zuoraProductIds =
   argv.zuoraProductIds || process.env.ZUORA_PRODUCT_IDS || "";
+const volumeConfigPath =
+  argv.volumeConfig || process.env.VOLUME_CONFIG || undefined;
 const isDryRun =
   argv.dryRun !== undefined ? argv.dryRun : process.env.DRY_RUN === "true";
 
@@ -64,6 +71,7 @@ export {
   X_API_KEY,
   environmentId,
   zuoraProductIds,
+  volumeConfigPath,
   isDryRun,
   publishMode,
   updateMode,

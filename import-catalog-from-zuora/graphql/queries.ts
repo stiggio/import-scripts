@@ -69,6 +69,38 @@ export async function queryPackage<T extends PackageType>(
   return aPackage;
 }
 
+// setPackagePricing expects the feature's internal id, not its refId. Passing
+// an unknown value fails with a generic "Unexpected error".
+export async function queryFeatureId(refId: string): Promise<string> {
+  const query = `query Features($filter: FeatureFilter) {
+    features(filter: $filter) {
+      edges {
+        node {
+          id
+        }
+      }
+    }
+  }`;
+  const variables = { filter: { refId: { eq: refId } } };
+  const body = JSON.stringify({ query, variables });
+  const response = await sendGraphQLRequest<{
+    data?: { features: { edges: { node: { id: string } }[] } };
+    errors?: unknown;
+  }>(body);
+  if (response.errors) {
+    throw new Error(
+      `Error fetching feature with refId: ${refId}. Errors: ${JSON.stringify(
+        response.errors
+      )}`
+    );
+  }
+  const featureId = response.data?.features.edges[0]?.node.id;
+  if (!featureId) {
+    throw new Error(`Feature with refId "${refId}" doesn't exist in Stigg`);
+  }
+  return featureId;
+}
+
 export async function queryProduct(refId: string) {
   const query = `query Products($filter: ProductFilter) {
   products(filter: $filter) {
