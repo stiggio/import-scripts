@@ -23,3 +23,6 @@ coverage/
 
 # OS files
 Thumbs.db
+# Real tier configs (customer pricing); only the example is tracked
+import-catalog-from-zuora/volume-pricing/*.json
+!import-catalog-from-zuora/volume-pricing/example.json

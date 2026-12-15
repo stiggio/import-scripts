@@ -1,0 +1,18 @@
+{
+  "Example Plan": {
+    "featureId": "feature-submissions",
+    "resetPeriod": "YEAR",
+    "tiers": {
+      "ANNUALLY": [
+        { "upTo": 1000, "flatPrice": 1200 },
+        { "upTo": 5000, "flatPrice": 4800 },
+        { "upTo": 10000, "flatPrice": 8400 }
+      ],
+      "MONTHLY": [
+        { "upTo": 1000, "flatPrice": 120 },
+        { "upTo": 5000, "flatPrice": 480 },
+        { "upTo": 10000, "flatPrice": 840 }
+      ]
+    }
+  }
+}

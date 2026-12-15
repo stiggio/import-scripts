@@ -290,7 +290,11 @@ function getCreatePackageInput(
 
   const isPaid =
     type === "Plan"
-      ? zuoraPlan.prices?.some((price) => (price.amount || 0) > 0) ?? false
+      ? zuoraPlan.prices?.some(
+          (price) =>
+            (price.amount || 0) > 0 ||
+            `${price.chargeModel}`.toLowerCase() === "volume"
+        ) ?? false
       : true;
 
   const additionalMetaData: Record<string, string> = {
@@ -316,7 +320,7 @@ function getCreatePackageInput(
   };
 }
 
-function removeBillingPeriodFromName(name: string): string {
+export function removeBillingPeriodFromName(name: string): string {
   return name
     .replace(/(Monthly|Yearly|Annually|Annual)/i, "")
     .replace(/-\s*-/g, "-")

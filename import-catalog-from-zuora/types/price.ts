@@ -13,20 +13,33 @@ export type PriceInput = {
   };
 };
 
+export type Money = {
+  amount: number;
+  currency: string;
+};
+
+export type PriceTier = {
+  upTo?: number | null;
+  flatPrice?: Money;
+  unitPrice?: Money;
+};
+
+export type PricePeriod = {
+  billingId: string;
+  priceGroupPackageBillingId: string;
+  billingPeriod: "MONTHLY" | "ANNUALLY";
+  price?: Money;
+  tiers?: PriceTier[];
+};
+
 export type PriceModel = {
   billingCadence: "RECURRING" | "ONE_OFF";
   billingModel: BillingModel;
-  pricePeriods: [
-    {
-      billingId: string;
-      priceGroupPackageBillingId: string;
-      billingPeriod: "MONTHLY" | "ANNUALLY";
-      price: {
-        amount: number;
-        currency: string;
-      };
-    }
-  ];
+  featureId?: string;
+  tiersMode?: "VOLUME" | "GRADUATED";
+  resetPeriod?: "YEAR" | "MONTH" | "WEEK" | "DAY" | "HOUR";
+  yearlyResetPeriodConfiguration?: { accordingTo: "SubscriptionStart" };
+  pricePeriods: PricePeriod[];
 };
 
 export type PriceResponse = {

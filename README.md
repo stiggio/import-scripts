@@ -126,6 +126,45 @@ yarn run zuora-import --update --publish --dry-run
 
 ---
 
+## Volume Pricing
+
+Zuora `volume` charges are imported as a Stigg `PER_UNIT` price with `tiersMode: VOLUME`. Stigg's Zuora lookup doesn't return Zuora's tiers, so you supply them in a JSON file:
+
+```bash
+yarn run zuora-import --volumeConfig=import-catalog-from-zuora/volume-pricing/example.json
+```
+
+`VOLUME_CONFIG` in `.env` works too. Each key is the plan name without the billing period (the monthly and annual rate plans share one entry):
+
+```json
+{
+  "Example Plan": {
+    "featureId": "feature-submissions",
+    "resetPeriod": "YEAR",
+    "tiers": {
+      "ANNUALLY": [
+        { "upTo": 3000, "flatPrice": 4500 },
+        { "upTo": 5000, "flatPrice": 7000 }
+      ],
+      "MONTHLY": [
+        { "upTo": 3000, "flatPrice": 450 },
+        { "upTo": 5000, "flatPrice": 700 }
+      ]
+    }
+  }
+}
+```
+
+- `featureId` is the refId of the Stigg metered feature the tiers price (the unit of measure in Zuora)
+- `tiers` holds one list per billing period, because Zuora prices are per billing period. A single array is shorthand for identical monthly and annual lists
+- `resetPeriod` is the entitlement reset period, independent of billing period
+- `flatPrice` is the price for the whole quantity once it falls in that tier (Zuora "Flat Fee" tier format); per-unit tier prices aren't supported yet
+- The import fails if a plan has a volume charge and no entry in the config, or if it also has a percentage discount
+- The config file is required for volume plans. Generate it from the Zuora SKU export (**Export product/SKU** in the Zuora UI; the `PriceTable` sheet has the tiers). The tiers must match Zuora exactly, or Stigg and Zuora invoices will disagree
+- The entitlement limit for the feature is the `upTo` of the tier the subscription quantity falls in. A quantity of 3,500 in a tier with `upTo: 5000` gets a limit of 5,000
+
+---
+
 ## Grandfathered Plan Forking
 
 Allows you to "freeze" a plan or add-on in Stigg so it is preserved as-is, while the next import creates a new copy with the latest Zuora data and entitlements carried over.

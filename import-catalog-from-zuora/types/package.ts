@@ -21,6 +21,16 @@ export const packageFields = `
             currency
             amount
           }
+          tiersMode
+          tiers {
+            upTo
+            flatPrice {
+              amount
+            }
+            unitPrice {
+              amount
+            }
+          }
         }`;
 
 // maxQuantity is exposed only on the Addon GraphQL type, not on Plan.
@@ -67,7 +77,13 @@ export type PackagePrice = {
   price: {
     currency: string;
     amount: number;
-  };
+  } | null;
+  tiersMode?: string | null;
+  tiers?: {
+    upTo: number | null;
+    flatPrice: { amount: number } | null;
+    unitPrice: { amount: number } | null;
+  }[] | null;
 };
 
 export type PackageEntitlementBase = {
